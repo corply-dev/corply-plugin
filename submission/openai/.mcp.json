@@ -2,7 +2,20 @@
   "mcpServers": {
     "corply": {
       "type": "http",
-      "url": "https://corply.dev/mcp/openai"
+      "url": "https://corply.dev/mcp/openai",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://corply.dev/oauth/authorize",
+            "tokenUrl": "https://corply.dev/oauth/token",
+            "registrationUrl": "https://corply.dev/oauth/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
     }
   }
 }

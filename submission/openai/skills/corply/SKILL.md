@@ -1,13 +1,13 @@
 ---
 name: corply
-description: Prepare Delaware C-Corp applications, review formation documents and revisions, import existing company documents, maintain cap-table records, track operating work, and test consented Mercury sandbox onboarding with the connected Corply plugin.
+description: Prepare or resume a Delaware C-Corp application, review formation documents, import existing company documents, and maintain company and ownership records with Corply.
 ---
 
 # Corply in ChatGPT
 
 Use the native Corply connection at `https://corply.dev/mcp/openai`. The host handles OAuth, code exchange, token storage and refresh. No terminal installation is needed. Never request passwords, authentication codes, callback URLs or tokens in chat.
 
-Use ChatGPT Work for company saves, company switching and import intake. Chat mode may expose only read tools; do not infer that the server lacks a write action from a read-only host catalog. Respect the host's available tools and approval controls; never relabel writes as reads.
+Use ChatGPT Work when a workflow needs tools that the current mode does not expose. Respect the host's tool availability and approval controls.
 
 After Connect or Reconnect, call `whoami` to verify the connected account and its companies. Make one native reconnect attempt for expired/revoked authentication or `TERMS_ACCEPTANCE_REQUIRED`. An old connection can have been revoked by a company migration; start fresh OAuth rather than reusing that connection. Account denial and inactive membership need the returned support action. Service failures require retry, not credential replacement. If the founder cancels linking, wait for them to resume. Keep one pending linking flow; a timeout does not authorize reopening it. Compare the connected account only with an email/company the founder explicitly requested.
 
@@ -23,6 +23,6 @@ For an existing company, prefer `create_import_intake` when documents are availa
 
 Read or maintain cap-table records only from confirmed company facts. Record existing work, operating evidence and completion without inventing proof, issuing securities or executing investment transactions. An operating task marked complete is not government acceptance. Use `list_company_drafts` to find unfinished work. Draft deletion requires the server's two explicit confirmations; revoked invites require explicit consent. Invitations grant membership only when the recipient personally accepts. Never disclose one company's private facts to another.
 
-This connection supports preparation, documents, revisions, imports, records, operating evidence and Mercury sandbox onboarding. Banking tools describe the current environment and required founder consent; follow their returned state. Sandbox handoffs are tests and cannot open a real bank account. Status is read before any prefill; sending company or owner data requires a separate explicit confirmation, and reconciliation requires direct Mercury evidence. This connection cannot execute signatures or state filing, initiate service purchases or subscriptions, display checkout links, open real bank accounts, move money or execute investments. Do not switch to another endpoint or connection as a workaround. If a returned next step is unavailable, explain the exact limitation, retain saved progress, and use [Corply support](https://corply.dev/support) when necessary. Report only the stage established by canonical saved state.
+This connection supports preparation, documents, revisions, imports, records and operating evidence. Direct signature execution, state filing, checkout, bank onboarding, money movement and investment execution are outside the directory scope. Document generation can send signature requests or complete an authorized 83(b) step. Status and briefing can report payments and filing activity already on record. This connection cannot redeem a saved fee waiver, start a paid plan, create checkout, order a registered agent or submit a formation for filing. Use the returned state to explain what actually happened. Do not display checkout links. Do not switch to another endpoint or connection as a workaround. If a returned next step is unavailable, explain the exact limitation, retain saved progress, and use [Corply support](https://corply.dev/support) when necessary. Report only the stage established by canonical saved state.
 
 Keep replies concise and focused on the user's current action. Distinguish application saved, documents generated, signatures pending, filing handed off and government acceptance.

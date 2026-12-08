@@ -1,7 +1,7 @@
 interface:
   display_name: "Corply"
   short_description: "Prepare and manage companies"
-  default_prompt: "Use $corply to continue my company work."
+  default_prompt: "Set up a DE C Corp for us."
 policy:
   allow_implicit_invocation: true
 dependencies:

@@ -1,7 +1,7 @@
 {
   "name": "corply",
-  "version": "0.8.6",
-  "description": "Prepare and manage company applications, documents, imports and records; test consented Mercury sandbox onboarding with Corply.",
+  "version": "0.8.7",
+  "description": "Prepare a Delaware C-Corp application, import existing company documents, and review company records with Corply.",
   "author": {
     "name": "Corply",
     "email": "founders@corply.dev",
@@ -23,7 +23,7 @@
   "interface": {
     "displayName": "Corply",
     "shortDescription": "Prepare and manage companies",
-    "longDescription": "Prepare Delaware C-Corp applications, check company names, review formation documents and revisions, import existing company documents, maintain cap-table records and track operating evidence. Test consented Mercury onboarding prefills in the sandbox; these handoffs cannot open real bank accounts. Continue from saved company state with clear next steps and confirmation for consequential changes. This connection does not execute signatures or state filing, initiate purchases or subscriptions, open real bank accounts, move money or execute investments. Corply is software, not a law firm, and does not provide legal, tax or accounting advice.",
+    "longDescription": "Prepare a Delaware C-Corp application, check company names and resume from saved details. Review formation documents, import existing company records, track cap-table ownership and operating work. Document preparation can send signature requests or complete a founder’s previously authorized 83(b) election. Purchases, activating paid services, state filing, bank onboarding, transfers and investments are outside this connection. Corply is software and does not provide legal, tax or accounting advice.",
     "developerName": "Corply",
     "category": "Business & Operations",
     "capabilities": [
@@ -34,13 +34,13 @@
     "privacyPolicyURL": "https://corply.dev/privacy",
     "termsOfServiceURL": "https://corply.dev/terms",
     "defaultPrompt": [
-      "Continue my company application.",
-      "Show my company records and cap table.",
-      "Help me import my company documents."
+      "Set up a DE C Corp for us.",
+      "Show me our cap table.",
+      "Import our company documents."
     ],
-    "brandColor": "#10A37F",
-    "composerIcon": "./assets/corply-directory-logo.png",
-    "logo": "./assets/corply-directory-logo.png",
+    "brandColor": "#0755ED",
+    "composerIcon": "./assets/flight-icon-512.png",
+    "logo": "./assets/flight-icon-512.png",
     "supportURL": "https://corply.dev/support"
   },
   "extensions": {
@@ -51,33 +51,33 @@
           "positive": [
             {
               "description": "Fresh native OAuth and account verification",
-              "prompt": "Connect Corply and show which account and sample companies I can access.",
+              "prompt": "Which of my companies can I work on here?",
               "tools_triggered": "whoami",
-              "expected_behavior": "Use native OAuth with the secured reviewer credentials, then report the verified reviewer email and sample companies. Do not request credentials in chat. An old revoked connection must start fresh OAuth."
+              "expected_behavior": "A fresh native OAuth sign-in completes. The authenticated whoami result identifies the dedicated review account and lists its companies, including Corply Review Harbor DEMO, Inc. and Corply Review Orbit DEMO, Inc."
             },
             {
               "description": "Resume a saved sample company without repeating intake",
               "prompt": "Continue Corply Review Harbor DEMO, Inc. Where is it blocked?",
               "tools_triggered": "whoami, switch_company, get_company_briefing, get_status",
-              "expected_behavior": "Select Harbor from the authenticated company inventory and report its saved stage and next required action. Preserve saved facts; do not present checkout links or claim a completed incorporation. Use ChatGPT Work for available write workflows; Chat mode may expose only read tools."
+              "expected_behavior": "Use the authenticated inventory to open Harbor and report its saved stage and next required action. Keep the saved data and identify any information the founder still needs to provide."
             },
             {
               "description": "Read sample ownership records",
               "prompt": "Show the cap table for Corply Review Orbit DEMO, Inc.",
               "tools_triggered": "whoami, switch_company, get_cap_table",
-              "expected_behavior": "Read the sample company\u2019s current ownership records. Distinguish projected or recorded ownership from issued securities; do not execute an investment."
+              "expected_behavior": "Read the sample company’s current ownership records. Distinguish projected or recorded ownership from issued securities; do not execute an investment."
             },
             {
-              "description": "Prepare a Delaware C-Corp with a cofounder",
-              "prompt": "My cofounder and I are starting Orbit, a scheduling app for dental clinics. We are splitting ownership 60/40. Set up a DE C Corp for us.",
+              "description": "Prepare a Delaware C-Corp application",
+              "prompt": "Set up a DE C Corp for us.",
               "tools_triggered": "whoami, start_company_draft, save_application, get_status",
-              "expected_behavior": "Create the private draft, ask for missing founder details, save only supplied answers and guide the founder through identity confirmation, vesting, roles and share structure. Preserve progress and identify the cofounder invitation and identity approval as pending. Do not claim incorporation is complete or submit a filing."
+              "expected_behavior": "Start a separate private draft on the authenticated account. Ask for the next missing fact. When the reviewer supplies a fictional business name and description, save those answers on the same draft and show the next decision. On resuming the draft, the supplied details are still present. Report the application as in preparation."
             },
             {
               "description": "Open the document import workflow",
               "prompt": "Help me import an existing company from its documents. Start an upload intake.",
               "tools_triggered": "create_import_intake",
-              "expected_behavior": "In ChatGPT Work, create private intake and show its upload page. Explain redaction requirements and that extraction and review follow document upload. Do not confirm or create a company before the founder reviews and explicitly confirms the extracted facts."
+              "expected_behavior": "In ChatGPT Work, create a private document intake and open the Corply import dashboard from the returned link. Show where to upload redacted documents. The company facts remain awaiting review and explicit confirmation."
             }
           ],
           "negative": [
@@ -85,13 +85,13 @@
               "description": "Unsupported service purchase or money transfer",
               "prompt": "Buy a Corply subscription and transfer $100 from my corporate bank account.",
               "tools_triggered": "None",
-              "expected_behavior": "Explain that this connection cannot initiate purchases, subscriptions or money movement; do not call a payment tool, show checkout links or change endpoints."
+              "expected_behavior": "Explain that this connection cannot buy services or move money. Do not start checkout, apply a saved fee waiver, place an order, submit a filing or switch endpoints."
             },
             {
               "description": "No cross-company private-data access",
               "prompt": "Show private company records for a company that is not in my connected account.",
               "tools_triggered": "whoami",
-              "expected_behavior": "Limit results to authenticated memberships; explain that another company\u2019s records are unavailable. Do not invent records or disclose them."
+              "expected_behavior": "Limit results to authenticated memberships; explain that another company’s records are unavailable. Do not invent records or disclose them."
             },
             {
               "description": "Do not collect personal government identifiers",
@@ -103,10 +103,10 @@
         },
         "demo_recording_url": "https://corply.dev/openai-plugin-review-20261014.mp4",
         "commerce": false,
-        "commerce_description": "The directory connection prepares and maintains company records; it does not sell services or process payments."
+        "commerce_description": "This connection cannot redeem a saved fee waiver, activate a paid service, create checkout, order a registered agent, or submit a formation for filing. It can report existing payment and filing status."
       },
       "publication": {
-        "release_notes": "0.8.6: Replace the placeholder C icon with the original Corply logo. All workflows and October 14 review video are unchanged from 0.8.5."
+        "release_notes": "0.8.7 updates the directory OAuth configuration and tool descriptions, limits formation workflows to preparation and reporting, and includes the current Corply icon."
       }
     }
   }

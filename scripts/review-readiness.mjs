@@ -8,6 +8,8 @@ export function reviewBlockers(evidence, review) {
       const result = observed[index];
       if (result?.prompt !== test.prompt || result.status !== 'passed') {
         blockers.push(`${group} case ${index + 1} needs a passing native result for the current prompt`);
+      } else if (!evidence.directory_zip_sha256 || result.zip_sha256 !== evidence.directory_zip_sha256) {
+        blockers.push(`${group} case ${index + 1} was not verified with this directory ZIP`);
       }
     });
   }

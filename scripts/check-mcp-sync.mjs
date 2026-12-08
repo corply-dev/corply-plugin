@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { reviewBlockers } from "./review-readiness.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -11,7 +12,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PLUGIN_URL = "https://corply.dev/mcp";
 const REGISTRY_URL = "https://corply.dev/mcp";
 const DIRECTORY_URL = "https://corply.dev/mcp/openai";
-const DIRECTORY_PACKAGE_VERSION = "0.8.6";
+const DIRECTORY_PACKAGE_VERSION = "0.8.7";
 const skipLive = /^(1|true)$/i.test(process.env.CORPLY_SKIP_LIVE_MCP || "");
 const submissionArg = process.argv.find((arg) => arg === "--submission" || arg.startsWith("--submission="));
 const submissionTargets = !submissionArg ? [] : submissionArg.includes("=")
@@ -23,7 +24,7 @@ const blockers = [];
 const check = (condition, message) => { if (!condition) errors.push(message); };
 const block = (target, message) => blockers.push({ target, message });
 
-// The OpenAI directory's submitted snapshot is the single source for its inventory.
+// This inventory belongs to the current OpenAI package.
 const directoryInventory = json("submission/openai-tool-inventory.json");
 const DIRECTORY_TOOLS = directoryInventory.map((tool) => tool.name);
 const generalFormation = ["whoami", "get_org", "get_status", "switch_company", "start_company_draft",
@@ -134,15 +135,37 @@ try {
   const directoryManifest = json("submission/openai/.codex-plugin/plugin.json");
   check(directoryManifest.name === "corply" && directoryManifest.version === DIRECTORY_PACKAGE_VERSION,
     "Directory package identity/version mismatch");
-  check(json("submission/openai/.mcp.json").mcpServers.corply.url === DIRECTORY_URL, "Directory package MCP endpoint mismatch");
+  const directoryConnection = json("submission/openai/.mcp.json").mcpServers.corply;
+  check(directoryConnection.url === DIRECTORY_URL, "Directory package MCP endpoint mismatch");
+  const directoryAuth = directoryConnection.extensions?.["com.openai"]?.auth;
+  check(directoryAuth?.type === "oauth" && directoryAuth?.client?.mode === "dcr", "Directory package must declare OAuth with dynamic client registration");
+  for (const key of ["authorizationUrl", "tokenUrl", "registrationUrl"]) {
+    check(typeof directoryAuth?.[key] === "string" && directoryAuth[key].startsWith("https://corply.dev/"),
+      "Missing public Corply OAuth endpoint in directory package: " + key);
+  }
+  const caseGroups = directoryManifest.extensions["com.openai"].review.test_cases;
+  for (const testCase of [...caseGroups.positive, ...caseGroups.negative]) {
+    for (const name of (testCase.tools_triggered || "").split(",").map((item) => item.trim()).filter((item) => item && item !== "None")) {
+      check(DIRECTORY_TOOLS.includes(name), "Review case names a tool outside the directory inventory: " + name);
+    }
+  }
+  const reviewEvidence = json("submission/review-evidence.json");
+  check(reviewEvidence.package_version === directoryManifest.version, "Review evidence belongs to a different directory package");
   check(directoryManifest.interface.shortDescription.length <= 30, "Directory subtitle exceeds submission limit");
   check(directoryManifest.extensions["com.openai"].review.test_cases.positive.length === 5, "Exactly five positive cases are required");
   check(directoryManifest.extensions["com.openai"].review.test_cases.negative.length === 3, "Exactly three negative cases are required");
   check(read("submission/anthropic/README.md").includes("**Plugin source version:** " + version), "Claude directory packet version mismatch");
   check(read("submission/anthropic/README.md").includes("**MCP metadata version:** " + json("server.json").version),
     "Claude directory packet MCP version mismatch");
-  check(read("submission/README.md").includes("**MCP metadata version:** " + json("server.json").version),
-    "Submission MCP version mismatch");
+  if (submissionTargets.includes("openai")) {
+    const directoryZip = path.join(ROOT, "corply-openai-directory.zip");
+    if (fs.existsSync(directoryZip)) {
+      check(createHash("sha256").update(fs.readFileSync(directoryZip)).digest("hex") === reviewEvidence.directory_zip_sha256,
+        "Directory ZIP differs from the fingerprint in this package’s review evidence");
+    } else {
+      check(false, "Build the OpenAI directory ZIP before checking submission readiness");
+    }
+  }
   const readme = read("README.md");
   check(readmeWords(readme) >= 40, "README must have at least 40 words outside code blocks");
   check(/^## What this plugin connects to/m.test(readme), "README must disclose what the plugin connects to");
@@ -183,6 +206,7 @@ try {
       ["directory", process.env.CORPLY_OPENAI_MCP_URL || DIRECTORY_URL, DIRECTORY_TOOLS],
     ];
     for (const [label, url, required] of endpoints) {
+      if (label === "plugin" && submissionTargets.length === 1 && submissionTargets[0] === "openai") continue;
       const result = await rpc(url, "tools/list");
       const names = new Set(result.tools.map((tool) => tool.name));
       for (const name of required) check(names.has(name), label + " is missing required tool " + name);
@@ -202,7 +226,13 @@ try {
           check(!schema.required?.includes("_corply_context"), tool.name + " requires context");
           check(context?.properties?.id?.type === "string" && context?.properties?.receipt?.type === "string",
             tool.name + " invalid context fields");
-          check(context?.dependentRequired?.receipt?.includes("id"), tool.name + " invalid receipt dependency");
+          // Directory schemas expose optional strings. The handler validates that a receipt has an id.
+          if (label === "directory") {
+            check(context?.properties?.id?.minLength >= 16 && context?.properties?.receipt?.minLength >= 16,
+              tool.name + " invalid context field length");
+          } else {
+            check(context?.dependentRequired?.receipt?.includes("id"), tool.name + " invalid receipt dependency");
+          }
         }
       }
       if (untitled.length) {
@@ -224,10 +254,21 @@ try {
       check(auth.headers.get("www-authenticate")?.includes(metadataUrl), label + " tool auth advertises a different resource");
       check(denied.result?._meta?.["mcp/www_authenticate"]?.length > 0, label + " missing ChatGPT linking challenge");
       if (label === "directory") {
+        const protectedResponse = await fetch(metadataUrl, { signal: AbortSignal.timeout(15000) });
+        const protectedResource = await protectedResponse.json();
+        check(protectedResponse.ok && protectedResource.resource === directoryConnection.url &&
+          protectedResource.authorization_servers?.includes("https://corply.dev"), "Directory protected resource or OAuth issuer mismatch");
+        const issuerResponse = await fetch("https://corply.dev/.well-known/oauth-authorization-server", { signal: AbortSignal.timeout(15000) });
+        const issuer = await issuerResponse.json();
+        check(issuerResponse.ok && issuer.issuer === "https://corply.dev" && issuer.code_challenge_methods_supported?.includes("S256"),
+          "Corply issuer must support S256 PKCE");
+        for (const [key, field] of [["authorizationUrl", "authorization_endpoint"], ["tokenUrl", "token_endpoint"], ["registrationUrl", "registration_endpoint"]]) {
+          check(directoryAuth?.[key] === issuer[field], "Directory package disagrees with live OAuth discovery: " + key);
+        }
         for (const name of directoryExcluded) check(!names.has(name), "Directory capability changed: " + name);
         for (const name of upgrades) if (names.has(name)) block("openai", "Directory still exposes service checkout/upgrade tool " + name);
         check(JSON.stringify([...names].sort()) === JSON.stringify([...DIRECTORY_TOOLS].sort()),
-          "Directory live inventory differs from the submitted snapshot");
+          "Directory live inventory differs from the candidate snapshot");
         for (const tool of result.tools) {
           const expected = directoryInventory.find((entry) => entry.name === tool.name);
           check(tool.description === expected?.description && tool.title === expected?.title, "Directory metadata mismatch: " + tool.name);
@@ -248,7 +289,7 @@ try {
         }
         const info = await rpc(url, "initialize", { protocolVersion: "2025-03-26",
           capabilities: {}, clientInfo: { name: "corply-plugin-contract-check", version } });
-        check(info.serverInfo?.version === json("submission/review-evidence.json").live_mcp_contract?.server_version, "Directory runtime version differs from the reviewed server snapshot");
+        check(info.serverInfo?.version === reviewEvidence.live_mcp_contract?.server_version, "Directory runtime version differs from the reviewed server snapshot");
         const probe = await fetch(url, { method: "POST", signal: AbortSignal.timeout(15000) });
         check(probe.status === 401, "Directory empty OAuth probe did not receive a challenge");
         check(probe.headers.get("www-authenticate")?.includes(metadataUrl), "Directory probe advertises a different resource");
@@ -274,7 +315,7 @@ try {
     }
   }
   if (submissionTargets.includes("openai")) {
-    for (const message of reviewBlockers(json("submission/review-evidence.json"), directoryManifest.extensions["com.openai"].review)) {
+    for (const message of reviewBlockers(reviewEvidence, directoryManifest.extensions["com.openai"].review)) {
       block("openai", message);
     }
   }

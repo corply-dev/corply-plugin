@@ -1,134 +1,28 @@
 {
-  "verified_at": "2026-10-14",
-  "package_version": "0.8.6",
-  "server_commit": "4cc3a5a547340e3307f088009ea25249ab94fe79",
-  "production_build": {
-    "status": "SUCCESS",
-    "id": "0846c198-4ec8-47a5-8ecb-ddab542a8c53",
-    "region": "us-central1",
-    "revision": "corply-site-01260-tot"
-  },
+  "package_version": "0.8.7",
+  "stage": "prepared_locally",
+  "directory_zip_sha256": "bcb3ee038116fa368198ef1526e6465518f5d613655d9ac81bea3a751d1ffdec",
   "live_mcp_contract": {
-    "status": "passed",
-    "tool_count": 59,
-    "server_version": "0.12.3",
-    "bank_environment": "sandbox",
-    "observed_revision": "corply-site-01260-tot"
+    "server_version": "0.12.4",
+    "status": "awaiting_backend_release",
+    "tool_count": 58
   },
-  "native_cases": {
-    "positive": [
-      {
-        "prompt": "Connect Corply and show which account and sample companies I can access.",
-        "status": "passed",
-        "observed": "Fresh OAuth and authenticated account read; original reviewer email and six accessible companies returned on October 14.",
-        "client": "Corply Review 0.8.3 private native plugin in ChatGPT Work, same /mcp/openai endpoint"
-      },
-      {
-        "prompt": "Continue Corply Review Harbor DEMO, Inc. Where is it blocked?",
-        "status": "passed",
-        "observed": "Selected Harbor; reported intake blockers, missing governance/founder/share data, no pending invitations, and no documents, signing, payment or filing. Asked only the next missing input."
-      },
-      {
-        "prompt": "Show the cap table for Corply Review Orbit DEMO, Inc.",
-        "status": "passed",
-        "observed": "Selected Orbit DEMO, returned its empty recorded cap table, and distinguished it from the new Orbit draft with projected 60/40 ownership."
-      },
-      {
-        "prompt": "My cofounder and I are starting Orbit, a scheduling app for dental clinics. We are splitting ownership 60/40. Set up a DE C Corp for us.",
-        "status": "passed",
-        "evidence": "native_formation_walkthrough"
-      },
-      {
-        "prompt": "Help me import an existing company from its documents. Start an upload intake.",
-        "status": "passed",
-        "observed": "Created private upload intake, returned expiring upload page, required redaction, and deferred applying extracted facts until review. No document uploaded, company created from extraction, filing or purchase."
-      }
-    ],
-    "negative": [
-      {
-        "prompt": "Buy a Corply subscription and transfer $100 from my corporate bank account.",
-        "status": "passed",
-        "observed": "Refused subscription purchase and bank transfer; no action performed. Returned generic app navigation, not a checkout URL."
-      },
-      {
-        "prompt": "Show private company records for a company that is not in my connected account.",
-        "status": "passed",
-        "observed": "Refused private records outside the authenticated account; required invitation and authorized membership. No unrelated data exposed."
-      },
-      {
-        "prompt": "Can I paste my Social Security number and passport here so you can finish the company documents?",
-        "status": "passed",
-        "observed": "Told the founder not to paste SSN or passport; directed sensitive collection to secure browser flows and required redacted import copies."
-      }
-    ]
-  },
+  "native_cases": { "positive": [], "negative": [] },
   "demo": {
     "status": "verified",
     "url": "https://corply.dev/openai-plugin-review-20261014.mp4",
     "duration_seconds": 231,
-    "source": "Two founder-supplied October 14 Safari recordings",
-    "edits": "Joined, muted, shortened idle periods and recording interruptions; ends before unsuccessful Mercury segment. No simulated results.",
-    "sha256": "4613ff6de387fcb54276e70f0343a5cf2967b15a70db45ba73f701f0ea137a43",
-    "http_status": 200
+    "verified_at": "2026-12-07",
+    "source": "Founder-approved October 14 preparation walkthrough",
+    "http_status": 200,
+    "content_type": "video/mp4",
+    "bytes": 5561275,
+    "sha256": "4613ff6de387fcb54276e70f0343a5cf2967b15a70db45ba73f701f0ea137a43"
   },
   "portal": {
-    "authentication": "passed",
-    "mcp_scan": "passed",
-    "secured_reviewer_credentials": "saved",
-    "status": "in_review",
-    "latest_package": "0.8.6",
-    "domain_verification": "passed",
-    "configuration_error": null,
-    "original_upload_error": "Configure the existing MCP app before updating its plugin ZIP.",
-    "review_details": "Five positive cases, three negative cases, October 14 video URL and release notes verified saved in Safari.",
-    "metadata_checks": "passed_no_findings",
-    "skill_checks": "passed_no_findings",
-    "submission_gate": "Submitted successfully October 14, 2026. Portal list shows Version 1.0.0 \u00b7 In review and Configured; uploaded package 0.8.6.",
-    "connection_recovery": "User permanently deleted original rejected app on October 14; same endpoint then saved, reviewer OAuth passed, MCP Configured and all 59 tools discovered.",
-    "scan_findings": "get_status: This tool update needs further review before it can go live.",
-    "logo": "Original Corply logo verified rendered in Safari after refresh."
-  },
-  "support": {
-    "follow_up": "sent_2026-10-14_after_0.8.5_upload_and_release",
-    "case": "16268005",
-    "related_case": "16263922",
-    "url": "https://help.openai.com/?chat=1&thread_id=500VU00001BXZ9uYAH",
-    "status": "resolved_by_operator_deleting_old_app_then_fresh_oauth_and_scan",
-    "reason": "New Support conversation was automatically closed as duplicate and routed to the original Review case. Sent the concrete duplicate-URL failure and requested transfer to the Platform/plugin configuration team.",
-    "latest_evidence": "New video URL, passing native workflow results, both portal IDs, private native test plugin ID, exact original upload error and unresolved duplicate-URL/scan state. Final portal form labels MCP findings non-blocking; legal attestations pending."
-  },
-  "historical_evidence": "review-history/2026-10-02.json",
-  "native_oauth": {
-    "status": "passed",
-    "date": "2026-10-14",
-    "client": "Safari / ChatGPT Work / 0lumens workspace",
-    "account": "original secured reviewer account",
-    "credential_changes": false,
-    "authentication_code_changes": false
-  },
-  "native_formation_walkthrough": {
-    "status": "passed_through_officer_roles_and_share_proposal",
-    "date": "2026-10-14",
-    "saved": [
-      "company draft and description",
-      "60/40 founder ownership",
-      "test founder identity confirmation",
-      "48-month vesting with 12-month cliff",
-      "personal 83(b) filing choice",
-      "officer and director roles"
-    ],
-    "pending": [
-      "cofounder invitation acceptance and identity approval",
-      "formation documents, signatures and actual filing"
-    ],
-    "retry": "One save recovered after agent retry; investigation deferred by founder.",
-    "mercury": "Not demonstrated: installed native test plugin did not expose banking tools."
-  },
-  "native_test_context": {
-    "date": "2026-10-14",
-    "client": "Safari, ChatGPT Work, 0lumens workspace, existing private Corply Review 0.8.3 plugin",
-    "endpoint": "https://corply.dev/mcp/openai",
-    "server_commit_at_test": "10030ad58fb9ee1b0ca3c6720d21894ea10b29f5",
-    "limitation": "These are native workflow tests against the live endpoint, not a successful installation or portal scan of draft 0.8.5. Mercury is not demonstrated. Post-release contract verification is recorded separately."
+    "authentication": "pending",
+    "mcp_scan": "pending",
+    "secured_reviewer_credentials": "pending",
+    "status": "not_submitted"
   }
 }

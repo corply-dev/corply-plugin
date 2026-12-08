@@ -65,6 +65,24 @@ test("archives are deterministic and byte-verified against their own sources", a
       const text = String(archiveFile(first, config));
       if (kind === "skill") assert.match(text, /https:\/\/corply\.dev\/mcp\/openai/);
       else assert.equal(JSON.parse(text).mcpServers.corply.url, kind === "directory" ? "https://corply.dev/mcp/openai" : "https://corply.dev/mcp");
+      if (kind === "directory") {
+        const manifest = JSON.parse(String(archiveFile(first, ".codex-plugin/plugin.json")));
+        for (const iconPath of [manifest.interface.logo, manifest.interface.composerIcon]) {
+          assert.ok(mapping.has(iconPath.replace(/^\.\//, "")), "referenced artwork must be inside the directory ZIP");
+        }
+        const auth = JSON.parse(text).mcpServers.corply.extensions?.["com.openai"]?.auth;
+        assert.deepEqual(auth, {
+          type: "oauth",
+          authorizationUrl: "https://corply.dev/oauth/authorize",
+          tokenUrl: "https://corply.dev/oauth/token",
+          registrationUrl: "https://corply.dev/oauth/register",
+          client: { mode: "dcr" },
+        });
+        const review = manifest.extensions["com.openai"].review;
+        assert.equal(review.commerce, false);
+        const shippedScope = [manifest.description, manifest.interface.longDescription, review.commerce_description, String(archiveFile(first, "skills/corply/SKILL.md"))].join("\n");
+        assert.doesNotMatch(shippedScope, /Mercury sandbox|start_bank_onboarding|can finish (?:a previously authorized fee-waiver workflow|previously authorized (?:steps|work))|including an eligible provider order/i);
+      }
       const wrongMapping = new Map(mapping);
       wrongMapping.set([...mapping.keys()][0], "LICENSE");
       await assert.rejects(validateArchive(first, wrongMapping), /stale bytes/);
