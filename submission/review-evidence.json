@@ -1,28 +1,29 @@
 {
-  "package_version": "0.8.7",
+  "package_version": "0.8.8",
   "stage": "prepared_locally",
-  "directory_zip_sha256": "bcb3ee038116fa368198ef1526e6465518f5d613655d9ac81bea3a751d1ffdec",
+  "directory_zip_sha256": "2c663ba0e6ace2d8025f8260ed848f984e82df5382aba6ec8a1b0c7b3dc56e34",
   "live_mcp_contract": {
-    "server_version": "0.12.4",
+    "server_version": "0.12.5",
     "status": "awaiting_backend_release",
-    "tool_count": 58
+    "tool_count": 2
   },
-  "native_cases": { "positive": [], "negative": [] },
+  "native_cases": {
+    "positive": [],
+    "negative": []
+  },
   "demo": {
-    "status": "verified",
-    "url": "https://corply.dev/openai-plugin-review-20261014.mp4",
-    "duration_seconds": 231,
-    "verified_at": "2026-12-07",
-    "source": "Founder-approved October 14 preparation walkthrough",
-    "http_status": 200,
-    "content_type": "video/mp4",
-    "bytes": 5561275,
-    "sha256": "4613ff6de387fcb54276e70f0343a5cf2967b15a70db45ba73f701f0ea137a43"
+    "status": "new_walkthrough_required"
   },
   "portal": {
     "authentication": "pending",
     "mcp_scan": "pending",
     "secured_reviewer_credentials": "pending",
-    "status": "not_submitted"
+    "status": "not_submitted",
+    "developer_identity": "pending",
+    "domain_verification": "pending",
+    "reviewer_sign_in": "pending",
+    "reviewer_permissions": "pending",
+    "submission_access": "pending",
+    "supported_clients": "pending"
   }
 }

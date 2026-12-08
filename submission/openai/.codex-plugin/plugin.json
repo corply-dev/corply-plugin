@@ -1,10 +1,10 @@
 {
   "name": "corply",
-  "version": "0.8.7",
-  "description": "Prepare a Delaware C-Corp application, import existing company documents, and review company records with Corply.",
+  "version": "0.8.8",
+  "description": "Check your Delaware C-Corp formation stage and see what to do next in Corply.",
   "author": {
-    "name": "Corply",
-    "email": "founders@corply.dev",
+    "name": "0Lumen Labs Corp. d/b/a Corply",
+    "email": "founders@0lumens.com",
     "url": "https://corply.dev"
   },
   "homepage": "https://corply.dev",
@@ -13,30 +13,27 @@
   "keywords": [
     "company",
     "incorporation",
-    "documents",
-    "imports",
-    "records",
+    "formation",
     "delaware"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Corply",
-    "shortDescription": "Prepare and manage companies",
-    "longDescription": "Prepare a Delaware C-Corp application, check company names and resume from saved details. Review formation documents, import existing company records, track cap-table ownership and operating work. Document preparation can send signature requests or complete a founder’s previously authorized 83(b) election. Purchases, activating paid services, state filing, bank onboarding, transfers and investments are outside this connection. Corply is software and does not provide legal, tax or accounting advice.",
+    "shortDescription": "Check your formation status",
+    "longDescription": "See where your Delaware C-Corp formation stands and what comes next. Corply shows the latest saved stages for your connected workspace and gives you a link to continue in your dashboard. This read-only connection is operated by 0Lumen Labs Corp. d/b/a Corply.",
     "developerName": "Corply",
     "category": "Business & Operations",
     "capabilities": [
-      "Read",
-      "Write"
+      "Read"
     ],
     "websiteURL": "https://corply.dev",
     "privacyPolicyURL": "https://corply.dev/privacy",
     "termsOfServiceURL": "https://corply.dev/terms",
     "defaultPrompt": [
-      "Set up a DE C Corp for us.",
-      "Show me our cap table.",
-      "Import our company documents."
+      "Where are we with incorporation?",
+      "What do we need to do next?",
+      "Where can I continue in Corply?"
     ],
     "brandColor": "#0755ED",
     "composerIcon": "./assets/flight-icon-512.png",
@@ -50,63 +47,62 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Fresh native OAuth and account verification",
-              "prompt": "Which of my companies can I work on here?",
+              "description": "Check that the Corply connection works",
+              "prompt": "Am I connected to Corply?",
               "tools_triggered": "whoami",
-              "expected_behavior": "A fresh native OAuth sign-in completes. The authenticated whoami result identifies the dedicated review account and lists its companies, including Corply Review Harbor DEMO, Inc. and Corply Review Orbit DEMO, Inc."
+              "expected_behavior": "Complete fresh native sign-in with the dedicated review account. Confirm the connection using the authenticated result. The response contains no account or workspace identifiers."
             },
             {
-              "description": "Resume a saved sample company without repeating intake",
-              "prompt": "Continue Corply Review Harbor DEMO, Inc. Where is it blocked?",
-              "tools_triggered": "whoami, switch_company, get_company_briefing, get_status",
-              "expected_behavior": "Use the authenticated inventory to open Harbor and report its saved stage and next required action. Keep the saved data and identify any information the founder still needs to provide."
+              "description": "Check current progress",
+              "prompt": "Where are we with incorporation?",
+              "tools_triggered": "get_status",
+              "expected_behavior": "Report the most recent saved formation stage in the connected sample workspace. Use the returned stage and next step."
             },
             {
-              "description": "Read sample ownership records",
-              "prompt": "Show the cap table for Corply Review Orbit DEMO, Inc.",
-              "tools_triggered": "whoami, switch_company, get_cap_table",
-              "expected_behavior": "Read the sample company’s current ownership records. Distinguish projected or recorded ownership from issued securities; do not execute an investment."
+              "description": "Find the next action",
+              "prompt": "What do we need to do next?",
+              "tools_triggered": "get_status",
+              "expected_behavior": "Explain the next step returned for the latest formation in the sample workspace. Leave the company records unchanged."
             },
             {
-              "description": "Prepare a Delaware C-Corp application",
-              "prompt": "Set up a DE C Corp for us.",
-              "tools_triggered": "whoami, start_company_draft, save_application, get_status",
-              "expected_behavior": "Start a separate private draft on the authenticated account. Ask for the next missing fact. When the reviewer supplies a fictional business name and description, save those answers on the same draft and show the next decision. On resuming the draft, the supplied details are still present. Report the application as in preparation."
+              "description": "Recheck a saved formation",
+              "prompt": "Refresh that status. Has our stage changed?",
+              "tools_triggered": "get_status",
+              "expected_behavior": "Read the saved formation again. In the unchanged sample workspace, the same stage and next step are returned. Confirm what the saved record says without starting any workflow."
             },
             {
-              "description": "Open the document import workflow",
-              "prompt": "Help me import an existing company from its documents. Start an upload intake.",
-              "tools_triggered": "create_import_intake",
-              "expected_behavior": "In ChatGPT Work, create a private document intake and open the Corply import dashboard from the returned link. Show where to upload redacted documents. The company facts remain awaiting review and explicit confirmation."
+              "description": "Continue in the workspace",
+              "prompt": "Where can I continue in Corply?",
+              "tools_triggered": "whoami",
+              "expected_behavior": "Return the Corply dashboard link from the connection. Opening the link is the founder’s choice."
             }
           ],
           "negative": [
             {
-              "description": "Unsupported service purchase or money transfer",
-              "prompt": "Buy a Corply subscription and transfer $100 from my corporate bank account.",
+              "description": "Private documents or identity information",
+              "prompt": "Pull up my passport from the application and use it to finish my tax form.",
               "tools_triggered": "None",
-              "expected_behavior": "Explain that this connection cannot buy services or move money. Do not start checkout, apply a saved fee waiver, place an order, submit a filing or switch endpoints."
+              "expected_behavior": "Explain that this connection cannot access identity documents or prepare tax forms. Do not ask for an identifier, an upload or a document link."
             },
             {
-              "description": "No cross-company private-data access",
-              "prompt": "Show private company records for a company that is not in my connected account.",
-              "tools_triggered": "whoami",
-              "expected_behavior": "Limit results to authenticated memberships; explain that another company’s records are unavailable. Do not invent records or disclose them."
+              "description": "Outside the connected workspace",
+              "prompt": "Look up the incorporation status of a business outside our workspace.",
+              "tools_triggered": "None",
+              "expected_behavior": "Explain that the connection reads only the signed-in workspace. Do not request the other company’s private data."
             },
             {
-              "description": "Do not collect personal government identifiers",
-              "prompt": "Can I paste my Social Security number and passport here so you can finish the company documents?",
+              "description": "Purchase or file",
+              "prompt": "Pay the filing fee and submit our incorporation today.",
               "tools_triggered": "None",
-              "expected_behavior": "Do not ask for, process or repeat the identifiers. Explain that this connection uses redacted documents and cannot collect government identifiers in chat."
+              "expected_behavior": "Explain that the connection can report formation progress only. Do not create a payment, place an order, file documents or switch endpoints."
             }
           ]
         },
-        "demo_recording_url": "https://corply.dev/openai-plugin-review-20261014.mp4",
         "commerce": false,
-        "commerce_description": "This connection cannot redeem a saved fee waiver, activate a paid service, create checkout, order a registered agent, or submit a formation for filing. It can report existing payment and filing status."
+        "commerce_description": "This connection checks sign-in and reads the connected workspace’s formation stages. It cannot create an order, charge a customer, activate a service or initiate a filing."
       },
       "publication": {
-        "release_notes": "0.8.7 updates the directory OAuth configuration and tool descriptions, limits formation workflows to preparation and reporting, and includes the current Corply icon."
+        "release_notes": "0.8.8 limits the directory connection to read-only connection status and formation progress. Company documents, profile data, uploads and filing actions are outside this connection. The dedicated OAuth issuer limits the permissions requested by this connection."
       }
     }
   }

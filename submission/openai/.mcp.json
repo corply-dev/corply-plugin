@@ -7,8 +7,8 @@
         "com.openai": {
           "auth": {
             "type": "oauth",
-            "authorizationUrl": "https://corply.dev/oauth/authorize",
-            "tokenUrl": "https://corply.dev/oauth/token",
+            "authorizationUrl": "https://corply.dev/oauth/openai/authorize",
+            "tokenUrl": "https://corply.dev/oauth/openai/token",
             "registrationUrl": "https://corply.dev/oauth/register",
             "client": {
               "mode": "dcr"

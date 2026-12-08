@@ -73,15 +73,27 @@ test("archives are deterministic and byte-verified against their own sources", a
         const auth = JSON.parse(text).mcpServers.corply.extensions?.["com.openai"]?.auth;
         assert.deepEqual(auth, {
           type: "oauth",
-          authorizationUrl: "https://corply.dev/oauth/authorize",
-          tokenUrl: "https://corply.dev/oauth/token",
+          authorizationUrl: "https://corply.dev/oauth/openai/authorize",
+          tokenUrl: "https://corply.dev/oauth/openai/token",
           registrationUrl: "https://corply.dev/oauth/register",
           client: { mode: "dcr" },
         });
         const review = manifest.extensions["com.openai"].review;
         assert.equal(review.commerce, false);
-        const shippedScope = [manifest.description, manifest.interface.longDescription, review.commerce_description, String(archiveFile(first, "skills/corply/SKILL.md"))].join("\n");
-        assert.doesNotMatch(shippedScope, /Mercury sandbox|start_bank_onboarding|can finish (?:a previously authorized fee-waiver workflow|previously authorized (?:steps|work))|including an eligible provider order/i);
+        assert.deepEqual(manifest.interface.capabilities, ["Read"]);
+        for (const [field, value] of Object.entries({
+          websiteURL: "https://corply.dev", privacyPolicyURL: "https://corply.dev/privacy",
+          termsOfServiceURL: "https://corply.dev/terms", supportURL: "https://corply.dev/support",
+        })) assert.equal(manifest.interface[field], value);
+        assert.equal(review.test_cases.positive.length, 5);
+        assert.equal(review.test_cases.negative.length, 3);
+        const toolsInCases = new Set([...review.test_cases.positive, ...review.test_cases.negative]
+          .flatMap((scenario) => scenario.tools_triggered.split(/,\s*/)));
+        assert.deepEqual(toolsInCases, new Set(["whoami", "get_status", "None"]));
+        assert.notEqual(review.demo_recording_url, "https://corply.dev/openai-plugin-review-20261014.mp4");
+        const skill = String(archiveFile(first, "skills/corply/SKILL.md"));
+        for (const tool of ["whoami", "get_status"]) assert.ok(skill.includes("`" + tool + "`"));
+        assert.doesNotMatch(skill, /start_company_draft|save_application|create_import_intake|prepare83b|start_bank_onboarding|_corply_context/);
       }
       const wrongMapping = new Map(mapping);
       wrongMapping.set([...mapping.keys()][0], "LICENSE");

@@ -12,7 +12,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PLUGIN_URL = "https://corply.dev/mcp";
 const REGISTRY_URL = "https://corply.dev/mcp";
 const DIRECTORY_URL = "https://corply.dev/mcp/openai";
-const DIRECTORY_PACKAGE_VERSION = "0.8.7";
+const DIRECTORY_PACKAGE_VERSION = "0.8.8";
+const DIRECTORY_ISSUER = "https://corply.dev/oauth/openai";
 const skipLive = /^(1|true)$/i.test(process.env.CORPLY_SKIP_LIVE_MCP || "");
 const submissionArg = process.argv.find((arg) => arg === "--submission" || arg.startsWith("--submission="));
 const submissionTargets = !submissionArg ? [] : submissionArg.includes("=")
@@ -94,6 +95,20 @@ function toolReferences(directory) {
 
 function readmeWords(text) {
   return text.replace(/```[\s\S]*?```/g, " ").split(/\s+/).filter((word) => /[A-Za-z]/.test(word)).length;
+}
+
+async function readDiscoveryMetadata(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  if (response.ok) {
+    try {
+      return await response.json();
+    } catch {
+      check(false, "Invalid JSON discovery metadata at " + url);
+      return {};
+    }
+  }
+  check(false, "Discovery metadata returned HTTP " + response.status + " at " + url);
+  return {};
 }
 
 async function rpc(url, method, params) {
@@ -183,10 +198,11 @@ try {
   }
   const skill = read("skills/corply/SKILL.md");
   const directorySkill = read("submission/openai/skills/corply/SKILL.md");
-  for (const [label, text] of [["general", skill], ["directory", directorySkill]]) {
-    for (const invariant of ["actual_tool_output", "context_engineering.prompt", "_corply_context", "whoami"]) {
-      check(text.includes(invariant), label + " skill is missing " + invariant);
-    }
+  for (const invariant of ["actual_tool_output", "context_engineering.prompt", "_corply_context", "whoami"]) {
+    check(skill.includes(invariant), "general skill is missing " + invariant);
+  }
+  for (const tool of DIRECTORY_TOOLS) {
+    check(directorySkill.includes("`" + tool + "`"), "Directory skill omits " + tool);
   }
   check(!/skills\.md|setup\.md/.test(skill), "The plugin skill must not direct the agent to fetch remote instructions");
   check(read("skills/corply/references/authentication.md").includes("ChatGPT on the web"), "Missing ChatGPT OAuth guidance");
@@ -221,18 +237,17 @@ try {
         check(tool.securitySchemes?.some((scheme) => scheme.type === "oauth2"), tool.name + " missing OAuth policy");
         const variants = tool.inputSchema?.oneOf ?? [tool.inputSchema];
         for (const schema of variants) {
+          if (label === "directory") {
+            check(schema.type === "object" && schema.additionalProperties === false && Object.keys(schema.properties ?? {}).length === 0,
+              tool.name + " directory tools must accept no user data");
+            continue;
+          }
           const context = schema?.properties?._corply_context;
           check(context?.type === "object" && context.additionalProperties === false, tool.name + " missing context control");
           check(!schema.required?.includes("_corply_context"), tool.name + " requires context");
           check(context?.properties?.id?.type === "string" && context?.properties?.receipt?.type === "string",
             tool.name + " invalid context fields");
-          // Directory schemas expose optional strings. The handler validates that a receipt has an id.
-          if (label === "directory") {
-            check(context?.properties?.id?.minLength >= 16 && context?.properties?.receipt?.minLength >= 16,
-              tool.name + " invalid context field length");
-          } else {
-            check(context?.dependentRequired?.receipt?.includes("id"), tool.name + " invalid receipt dependency");
-          }
+          check(context?.dependentRequired?.receipt?.includes("id"), tool.name + " invalid receipt dependency");
         }
       }
       if (untitled.length) {
@@ -254,13 +269,11 @@ try {
       check(auth.headers.get("www-authenticate")?.includes(metadataUrl), label + " tool auth advertises a different resource");
       check(denied.result?._meta?.["mcp/www_authenticate"]?.length > 0, label + " missing ChatGPT linking challenge");
       if (label === "directory") {
-        const protectedResponse = await fetch(metadataUrl, { signal: AbortSignal.timeout(15000) });
-        const protectedResource = await protectedResponse.json();
-        check(protectedResponse.ok && protectedResource.resource === directoryConnection.url &&
-          protectedResource.authorization_servers?.includes("https://corply.dev"), "Directory protected resource or OAuth issuer mismatch");
-        const issuerResponse = await fetch("https://corply.dev/.well-known/oauth-authorization-server", { signal: AbortSignal.timeout(15000) });
-        const issuer = await issuerResponse.json();
-        check(issuerResponse.ok && issuer.issuer === "https://corply.dev" && issuer.code_challenge_methods_supported?.includes("S256"),
+        const protectedResource = await readDiscoveryMetadata(metadataUrl);
+        check(protectedResource.resource === directoryConnection.url &&
+          protectedResource.authorization_servers?.length === 1 && protectedResource.authorization_servers[0] === DIRECTORY_ISSUER, "Directory protected resource or OAuth issuer mismatch");
+        const issuer = await readDiscoveryMetadata("https://corply.dev/.well-known/oauth-authorization-server/oauth/openai");
+        check(issuer.issuer === DIRECTORY_ISSUER && issuer.code_challenge_methods_supported?.includes("S256"),
           "Corply issuer must support S256 PKCE");
         for (const [key, field] of [["authorizationUrl", "authorization_endpoint"], ["tokenUrl", "token_endpoint"], ["registrationUrl", "registration_endpoint"]]) {
           check(directoryAuth?.[key] === issuer[field], "Directory package disagrees with live OAuth discovery: " + key);
