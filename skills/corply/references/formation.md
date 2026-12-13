@@ -36,17 +36,16 @@ feature.
   updated result. Already-confirmed, unchanged details stay confirmed when resuming.
 - Ask for date of birth only where the schema requires it; never infer or repeat it.
 - Reuse addresses already saved in Corply without looking them up or confirming them again.
-- For a new or changed address, call `show_address_picker` with the partial address as `input`
-  when the host supports MCP Apps. In text-only hosts call `suggest_addresses`, let the founder
+- For a new or changed address, call `suggest_addresses` with the typed text, let the founder
   pick a match, then call `resolve_address`. Save the resolved Google-listed address with its
   postal code without a separate address confirmation. Never save unverified typed text, invent
   a postal code or substitute a nearby address; on failure, retry or choose another match.
   After showing an address card, `wait_for_address_review` waits for the saved decision
   instead of asking again.
-- Before a stock purchase agreement is signed, `show_own_address` shows the person their own
-  saved address with Confirm and Update controls. `confirm_own_address` records their
-  confirmation of that exact review; `update_own_address` saves a new address chosen in the
-  picker. Neither signs anything or rewrites a frozen agreement. `approve_issuance_address`
+- Before a stock purchase agreement is signed, `get_own_address` returns the person's own
+  saved address as one Confirm or Update question. `confirm_own_address` records their
+  confirmation of that exact review; `update_own_address` saves a new address resolved with
+  `resolve_address`. Neither signs anything or rewrites a frozen agreement. `approve_issuance_address`
   shares that reviewed address for one issuance only after the person's own plain-text
   agreement to its `sharingDisclosure`.
 

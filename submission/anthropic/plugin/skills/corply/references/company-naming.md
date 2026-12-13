@@ -21,12 +21,9 @@ When generating new names:
    Explain the recommendation in one sentence per finalist.
 
 Prefer the exact `.com` when reasonably obtainable. If it is unavailable, test a natural `Labs`
-variant before accepting a confusing spelling. Check domains only with live results: when the
-connection exposes `search_company_domains`, use it and show each returned price exactly;
-otherwise tell the founder that domain availability was not checked and suggest they confirm it
-with a registrar of their choice. Never infer availability from memory. Registering a domain
-is a purchase the founder completes personally; see
-[company-workspace.md](company-workspace.md) and [action-protocol.md](action-protocol.md).
+variant before accepting a confusing spelling. Corply does not check or
+register domains: tell the founder that domain availability was not checked and suggest they
+confirm it with a registrar of their choice. Never infer availability from memory.
 
 ## Check the legal name
 
