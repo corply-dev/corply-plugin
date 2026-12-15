@@ -21,12 +21,8 @@ returned stock purchase agreement path with no 83(b) election. Teams may mix tre
 
 ## Cap table
 
-- `get_cap_table` returns the ownership ledger. Before incorporation it is a projected table
-  from saved founder equity. In hosts that support MCP Apps it also renders Corply's ownership
-  chart and vesting timeline; offer it when reviewing saved founder equity or before final
-  application approval. Rendering a chart is not confirmation, stock issuance or consent.
-  Text-only hosts get the same ownership data. `show_cap_table` opens that chart directly where
-  the host shows Corply's views.
+- For “show my cap table”, call `show_cap_table` when available to display the interactive ownership chart and vesting timeline. Offer this view when reviewing saved equity or before final application approval. Viewing it grants no consent or approval and issues no stock.
+- Use `get_cap_table` for structured data and text when answering ownership questions or when the interactive tool is unavailable. Before incorporation, the table projects ownership from saved founder equity.
 - `get_company_stock_ledger` returns the append-only stock ledger, including opening
   balances, issuances, repurchases and treasury shares.
 - `import_cap_table` imports a Carta or Pulley CSV export. Call it with `confirm: false` first

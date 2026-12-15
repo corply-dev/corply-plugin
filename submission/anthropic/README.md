@@ -1,10 +1,10 @@
 # Corply Claude directory submission
 
-Prepared general plugin source: 0.9.16; directory portal status remains the October 14, 2026 evidence below.
+The prepared general plugin source is 0.9.17. Directory portal status remains the October 14, 2026 evidence below.
 Portal: https://claude.ai/directory/manage (opened to paid-plan developers on September 25, 2026)
 
-- **Plugin source version:** 0.9.16
-- **Directory packet:** 0.9.16 mirrors the root plugin. Submission ee7861b6 passed through v0.9.12 (Oct 31, 2026); the automated directory policy review refused v0.9.14 and v0.9.15 (Dec 3), so 0.9.16 removes the Google mail, work-email and domain instructions and the retired address-card tools.
+- **Plugin source version:** 0.9.17
+- **Directory packet** 0.9.17 mirrors the root plugin and leaves background updates to the host. Submission ee7861b6 passed through v0.9.12 (Oct 31, 2026). The automated directory policy review refused v0.9.14 and v0.9.15 (Dec 3). Version 0.9.16 removed the Google mail, work-email and domain instructions and the retired address-card tools.
 - **MCP metadata version:** 0.11.1
 - **Status:** MCP connector is already In review at https://claude.ai/directory/manage/corply (verified October 14, 2026). Plugin bundle submission is being prepared separately.
 

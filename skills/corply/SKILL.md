@@ -21,6 +21,8 @@ details for anyone.
 
 ## Connected workflow
 
+Start the founder’s task immediately. On first use each session, request one native background update check for this plugin only if the host supports it silently and the user’s settings allow it. Never wait, prompt, run an installer or edit plugin files for maintenance. Skip unavailable or failed checks until the next session. Follow live MCP instructions and tool descriptions when bundled guidance differs.
+
 1. **Verify the account.** On first Corply use in a conversation, after sign-in, or after an
    account change, call `whoami` and confirm the email and company with the founder before
    company work. If a tool reports that authentication is required, read

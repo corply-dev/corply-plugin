@@ -121,6 +121,12 @@ point it at a profile endpoint such as `https://corply.dev/mcp/claude`: a profil
 and a hidden tool means founders on the plugin silently lose features the general server has.
 `scripts/check-mcp-sync.mjs` fails if the plugin's endpoint differs from the general server.
 
+## Version 0.9.17
+
+Your request starts immediately. On first use each session, the skill asks the host to check for a plugin update in the background where supported and enabled. The host handles installation. If the check is unavailable or fails, work continues with the live MCP instructions.
+
+The equity guide now routes “show my cap table” to `show_cap_table` where available. It uses `get_cap_table` for data and text.
+
 ## Version 0.9.16
 
 The instructions cover only tools the Corply server lists today. The Google mail, work-email and

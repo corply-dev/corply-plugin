@@ -25,6 +25,27 @@ test("directory upload is isolated from general plugin instructions", async () =
   }
 });
 
+test("full plugin and Claude packet leave background updates to the host", async () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const { full } = await packageMappings();
+  const entry = full.get("corply/skills/corply/SKILL.md");
+  const skill = await readFile(path.join(root, entry), "utf8");
+  assert.equal(await readFile(path.join(root, "submission/anthropic/plugin", entry), "utf8"), skill);
+  assert.match(skill, /native background update check/i);
+  assert.doesNotMatch(skill, /codex-setup\.mjs|setup\/codex\.sh|corply-release\.json/);
+  assert.deepEqual([...full.keys()].filter(name => /\/hooks\/|\.(?:mjs|sh|ps1)$/.test(name)), []);
+});
+
+test("show my cap table uses the interactive tool when available in both full packages", async () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const { full } = await packageMappings();
+  const entry = full.get("corply/skills/corply/references/governance-and-equity.md");
+  const guide = await readFile(path.join(root, entry), "utf8");
+  assert.equal(await readFile(path.join(root, "submission/anthropic/plugin", entry), "utf8"), guide);
+  assert.match(guide, /show my cap table.*show_cap_table.*interactive/i);
+  assert.match(guide, /get_cap_table.*structured data and text.*unavailable/i);
+});
+
 test("general plugin consistently ships the BUSL-1.1 license", async () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const license = await readFile(path.join(root, "LICENSE"), "utf8");
